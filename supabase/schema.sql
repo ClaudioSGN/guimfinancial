@@ -56,6 +56,32 @@ create table if not exists transfers (
   created_at timestamptz not null default now()
 );
 
+create table if not exists dollar_entries (
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  id text not null,
+  entry_date date not null,
+  usd_amount numeric(14, 2) not null check (usd_amount > 0),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  primary key (user_id, id),
+  check (id ~ '^[A-Za-z0-9-]{1,80}$')
+);
+
+create table if not exists financial_goals (
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  id text not null,
+  name text not null check (char_length(btrim(name)) between 1 and 60),
+  target_amount numeric(14, 2) not null check (target_amount > 0),
+  manual_current numeric(14, 2) not null default 0 check (manual_current >= 0),
+  monthly_contribution numeric(14, 2) not null default 0 check (monthly_contribution >= 0),
+  linked_account_id uuid references accounts (id) on delete set null,
+  color text not null default 'lime' check (color in ('lime', 'purple', 'orange')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  primary key (user_id, id),
+  check (id ~ '^[A-Za-z0-9-]{1,80}$')
+);
+
 create table if not exists reminder_settings (
   id uuid primary key default gen_random_uuid(),
   user_id uuid references auth.users (id) on delete cascade,
@@ -148,6 +174,11 @@ alter table reminder_settings enable row level security;
 alter table category_budgets enable row level security;
 alter table investments enable row level security;
 alter table investment_purchases enable row level security;
+alter table dollar_entries enable row level security;
+alter table financial_goals enable row level security;
+
+create index if not exists dollar_entries_user_date_idx on dollar_entries (user_id, entry_date desc, id desc);
+create index if not exists financial_goals_user_idx on financial_goals (user_id, created_at, id);
 
 create policy "accounts_owner_select" on accounts for select using (auth.uid() = user_id);
 create policy "accounts_owner_insert" on accounts for insert with check (auth.uid() = user_id);
@@ -188,6 +219,28 @@ create policy "investment_purchases_owner_select" on investment_purchases for se
 create policy "investment_purchases_owner_insert" on investment_purchases for insert with check (auth.uid() = user_id);
 create policy "investment_purchases_owner_update" on investment_purchases for update using (auth.uid() = user_id);
 create policy "investment_purchases_owner_delete" on investment_purchases for delete using (auth.uid() = user_id);
+
+create policy "dollar_entries_owner_select" on dollar_entries for select using (auth.uid() = user_id);
+create policy "dollar_entries_owner_insert" on dollar_entries for insert with check (auth.uid() = user_id);
+create policy "dollar_entries_owner_update" on dollar_entries for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "dollar_entries_owner_delete" on dollar_entries for delete using (auth.uid() = user_id);
+
+create policy "financial_goals_owner_select" on financial_goals for select using (auth.uid() = user_id);
+create policy "financial_goals_owner_insert" on financial_goals for insert with check (
+  auth.uid() = user_id and (
+    linked_account_id is null or exists (
+      select 1 from accounts account where account.id = linked_account_id and account.user_id = auth.uid()
+    )
+  )
+);
+create policy "financial_goals_owner_update" on financial_goals for update using (auth.uid() = user_id) with check (
+  auth.uid() = user_id and (
+    linked_account_id is null or exists (
+      select 1 from accounts account where account.id = linked_account_id and account.user_id = auth.uid()
+    )
+  )
+);
+create policy "financial_goals_owner_delete" on financial_goals for delete using (auth.uid() = user_id);
 
 create table if not exists gamification_profiles (
   user_id uuid primary key references auth.users (id) on delete cascade,

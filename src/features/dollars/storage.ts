@@ -1,7 +1,9 @@
+import { supabase } from "@/lib/supabaseClient";
 import { parseStoredEntry, validEntry, type DollarEntry } from "./ledger";
 
 const DB = "guimfinancial-dollars";
 const STORE = "entries";
+const MIGRATION_PREFIX = "guimfinancial:dollars-cloud-migrated:";
 export const DOLLARS_CHANGED = "guimfinancial:dollars-changed";
 
 function openDatabase(): Promise<IDBDatabase> {
@@ -39,8 +41,7 @@ function notifyDollarChange() {
   } catch { /* A notification failure must not turn a committed save into an error. */ }
 }
 
-// Row-level transactions keep simultaneous writes from overwriting other entries.
-async function transact<T>(userId: string, mode: IDBTransactionMode, work: (store: IDBObjectStore, done: (value: T) => void, fail: (error: unknown) => void) => void): Promise<T> {
+async function localTransaction<T>(userId: string, mode: IDBTransactionMode, work: (store: IDBObjectStore, done: (value: T) => void, fail: (error: unknown) => void) => void): Promise<T> {
   if (!userId) throw new Error("Sign in to access dollar entries");
   const db = await openDatabase();
   try {
@@ -60,38 +61,111 @@ async function transact<T>(userId: string, mode: IDBTransactionMode, work: (stor
   } finally { db.close(); }
 }
 
-export async function readEntries(userId: string) {
-  const rows = await transact<unknown[]>(userId, "readonly", (store, done) => {
+async function readLocalEntries(userId: string) {
+  const rows = await localTransaction<unknown[]>(userId, "readonly", (store, done) => {
     const request = store.index("userId").getAll(IDBKeyRange.only(userId));
     request.onsuccess = () => done(request.result);
   });
-  const entries = rows.map(parseStoredEntry);
-  return entries.sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+  return rows.map(parseStoredEntry);
+}
+
+async function clearLocalEntries(userId: string) {
+  await localTransaction<void>(userId, "readwrite", (store) => {
+    const cursor = store.index("userId").openCursor(IDBKeyRange.only(userId));
+    cursor.onsuccess = () => {
+      if (cursor.result) {
+        cursor.result.delete();
+        cursor.result.continue();
+      }
+    };
+  });
+}
+
+function parseRemoteEntry(row: unknown): DollarEntry {
+  if (!row || typeof row !== "object") throw new Error("Invalid dollar entry");
+  const value = row as { id?: unknown; entry_date?: unknown; usd_amount?: unknown };
+  return parseStoredEntry({
+    id: value.id,
+    date: value.entry_date,
+    usd: typeof value.usd_amount === "string" || typeof value.usd_amount === "number" ? String(value.usd_amount) : value.usd_amount,
+  });
+}
+
+async function readRemoteEntries(userId: string) {
+  const { data, error } = await supabase
+    .from("dollar_entries")
+    .select("id, entry_date, usd_amount")
+    .eq("user_id", userId)
+    .order("entry_date", { ascending: false })
+    .order("id", { ascending: false });
+  if (error) throw error;
+  return (data ?? []).map(parseRemoteEntry);
+}
+
+async function migrateLocalEntries(userId: string, remote: DollarEntry[]) {
+  if (typeof window === "undefined") return false;
+  const marker = `${MIGRATION_PREFIX}${userId}`;
+  if (window.localStorage.getItem(marker) === "true") return false;
+
+  let local: DollarEntry[];
+  try {
+    local = await readLocalEntries(userId);
+  } catch {
+    // Cloud storage remains usable when IndexedDB is unavailable.
+    return false;
+  }
+
+  const remoteIds = new Set(remote.map(entry => entry.id));
+  const missing = local.filter(entry => !remoteIds.has(entry.id));
+  if (missing.length) {
+    const { error } = await supabase.from("dollar_entries").upsert(
+      missing.map(entry => ({
+        user_id: userId,
+        id: entry.id,
+        entry_date: entry.date,
+        usd_amount: entry.usd,
+        updated_at: new Date().toISOString(),
+      })),
+      { onConflict: "user_id,id", ignoreDuplicates: true },
+    );
+    if (error) throw error;
+  }
+  window.localStorage.setItem(marker, "true");
+  return missing.length > 0;
+}
+
+export async function readEntries(userId: string) {
+  if (!userId) throw new Error("Sign in to access dollar entries");
+  const remote = await readRemoteEntries(userId);
+  return await migrateLocalEntries(userId, remote) ? readRemoteEntries(userId) : remote;
 }
 
 export async function saveEntry(userId: string, entry: DollarEntry) {
+  if (!userId) throw new Error("Sign in to access dollar entries");
   if (!validEntry(entry)) throw new Error("Invalid entry");
-  await transact<void>(userId, "readwrite", (store, _done, fail) => {
-    const existing = store.get([userId, entry.id]);
-    existing.onsuccess = () => {
-      try {
-        // Keep legacy metadata on an edit without requiring it in the new ledger.
-        store.put({ ...existing.result, id: entry.id, date: entry.date, usd: entry.usd, userId });
-      } catch (error) { fail(error); }
-    };
-  });
+  const { error } = await supabase.from("dollar_entries").upsert({
+    user_id: userId,
+    id: entry.id,
+    entry_date: entry.date,
+    usd_amount: entry.usd,
+    updated_at: new Date().toISOString(),
+  }, { onConflict: "user_id,id" });
+  if (error) throw error;
   notifyDollarChange();
 }
 
 export async function deleteEntry(userId: string, id: string) {
-  await transact<void>(userId, "readwrite", (store) => { store.delete([userId, id]); });
+  if (!userId) throw new Error("Sign in to access dollar entries");
+  const { error } = await supabase.from("dollar_entries").delete().eq("user_id", userId).eq("id", id);
+  if (error) throw error;
   notifyDollarChange();
 }
 
 export async function clearEntries(userId: string) {
-  await transact<void>(userId, "readwrite", (store) => {
-    const cursor = store.index("userId").openCursor(IDBKeyRange.only(userId));
-    cursor.onsuccess = () => { if (cursor.result) { cursor.result.delete(); cursor.result.continue(); } };
-  });
+  if (!userId) throw new Error("Sign in to access dollar entries");
+  const { error } = await supabase.from("dollar_entries").delete().eq("user_id", userId);
+  if (error && !["42P01", "PGRST205"].includes(error.code ?? "")) throw error;
+  try { await clearLocalEntries(userId); } catch { /* Local cleanup is best effort after the cloud delete. */ }
+  if (typeof window !== "undefined") window.localStorage.removeItem(`${MIGRATION_PREFIX}${userId}`);
   notifyDollarChange();
 }
