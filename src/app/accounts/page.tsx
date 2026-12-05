@@ -9,6 +9,7 @@ import { formatCentsFromNumber, formatCentsInput, parseCentsInput } from "@/lib/
 import { useAuth } from "@/lib/auth";
 import { hasMissingColumnError } from "@/lib/errorUtils";
 import { BankBrandBadge } from "@/components/BankBrandBadge";
+import { CreateAccountForm } from "@/components/accounts/CreateAccountForm";
 import dynamic from "next/dynamic";
 import { DEFAULT_BANK_BRAND_CODE, type BankBrandCode } from "@/lib/bankBrands";
 
@@ -28,11 +29,6 @@ export default function AccountsPage() {
   const { user } = useAuth();
   const emptyMoneyValue = formatCentsInput("", currency);
   const [accounts, setAccounts] = useState<Account[]>([]);
-  const [name, setName] = useState("");
-  const [type, setType] = useState("");
-  const [bankCode, setBankCode] = useState<BankBrandCode>(DEFAULT_BANK_BRAND_CODE);
-  const [balance, setBalance] = useState(emptyMoneyValue);
-  const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [editing, setEditing] = useState<Account | null>(null);
   const [editName, setEditName] = useState("");
@@ -73,66 +69,10 @@ export default function AccountsPage() {
   }, [user]);
 
   useEffect(() => {
-    if (parseCentsInput(balance) === 0) {
-      setBalance(emptyMoneyValue);
-    }
     if (parseCentsInput(editBalance) === 0) {
       setEditBalance(emptyMoneyValue);
     }
-  }, [balance, editBalance, emptyMoneyValue]);
-
-  async function handleAdd() {
-    if (!user) return;
-    setErrorMsg(null);
-    const parsedBalance = parseCentsInput(balance);
-    if (!name.trim() || !type.trim()) {
-      setErrorMsg(t("accounts.nameTypeError"));
-      return;
-    }
-
-    if (!Number.isFinite(parsedBalance)) {
-      setErrorMsg(t("accounts.balanceError"));
-      return;
-    }
-
-    setSaving(true);
-    let { error } = await supabase.from("accounts").insert([
-      {
-        user_id: user.id,
-        name: name.trim(),
-        type: type.trim(),
-        balance: parsedBalance,
-        bank_code: bankCode,
-      },
-    ]);
-
-    if (error && hasMissingColumnError(error, ["bank_code"])) {
-      const legacy = await supabase.from("accounts").insert([
-        {
-          user_id: user.id,
-          name: name.trim(),
-          type: type.trim(),
-          balance: parsedBalance,
-        },
-      ]);
-      error = legacy.error;
-    }
-
-    if (error) {
-      console.error("Supabase accounts insert error:", error);
-      setErrorMsg(error.message || t("accounts.saveError"));
-      setSaving(false);
-      return;
-    }
-
-    setName("");
-    setType("");
-    setBankCode(DEFAULT_BANK_BRAND_CODE);
-    setBalance(emptyMoneyValue);
-    setSaving(false);
-    loadAccounts();
-    window.dispatchEvent(new Event("data-refresh"));
-  }
+  }, [editBalance, emptyMoneyValue]);
 
   function openEdit(account: Account) {
     setEditing(account);
@@ -225,52 +165,7 @@ export default function AccountsPage() {
           <p className="text-sm font-semibold text-[var(--text-1)]">
             {language === "pt" ? "Nova conta" : "New account"}
           </p>
-          <BankBrandPicker selected={bankCode} onSelect={setBankCode} />
-          <input
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            placeholder={t("accounts.namePlaceholder")}
-            className="ui-input w-full px-4 py-3 text-sm"
-          />
-          <div className="grid gap-3 sm:grid-cols-2">
-            {typeOptions.map((option) => (
-              <label
-                key={option.value}
-                className={`flex cursor-pointer items-center gap-2 rounded-full border px-4 py-3 text-sm ${
-                  type === option.value
-                    ? "border-[var(--text-1)] bg-[var(--surface-2)] text-[var(--text-1)]"
-                    : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-3)]"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="accountType"
-                  value={option.value}
-                  checked={type === option.value}
-                  onChange={(event) => setType(event.target.value)}
-                  className="h-4 w-4 accent-[var(--text-1)]"
-                />
-                <span>{option.label}</span>
-              </label>
-            ))}
-          </div>
-          <input
-            value={balance}
-            onChange={(event) => setBalance(formatCentsInput(event.target.value, currency))}
-            placeholder={t("accounts.balancePlaceholder")}
-            inputMode="decimal"
-            pattern="[0-9.,]*"
-            className="ui-input w-full px-4 py-3 text-sm"
-          />
-          {errorMsg ? <p className="text-xs text-[var(--red)]">{errorMsg}</p> : null}
-          <button
-            type="button"
-            onClick={handleAdd}
-            disabled={saving}
-            className="ui-btn ui-btn-primary ui-btn-lg w-full disabled:opacity-60"
-          >
-            {saving ? t("common.saving") : t("accounts.add")}
-          </button>
+          <CreateAccountForm onCreated={() => void loadAccounts()} />
         </div>
 
         <div className="ui-card p-5">

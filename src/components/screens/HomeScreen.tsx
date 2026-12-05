@@ -23,6 +23,7 @@ import { useLanguage } from "@/lib/language";
 import { useCurrency } from "@/lib/currency";
 import { useAuth } from "@/lib/auth";
 import { AppIcon } from "@/components/AppIcon";
+import { DashboardAddAccount } from "@/components/accounts/DashboardAddAccount";
 import { BankBrandBadge } from "@/components/BankBrandBadge";
 import { DollarBalanceCard } from "@/features/dollars/DollarBalanceCard";
 import {
@@ -2761,11 +2762,14 @@ export function HomeScreen() {
 
         {/* Accounts */}
         <div className="ui-card p-5 sm:col-span-2 lg:col-span-3" data-tour="home-accounts-card">
-          <div className="mb-3 flex items-center justify-between">
+          <div className="mb-3 flex items-center justify-between gap-2">
             <p className="text-sm font-semibold text-[var(--text-1)]">{t("home.accounts")}</p>
-            <span className="text-sm text-[var(--text-3)]">
-              {positiveAccountsCount}/{accounts.length} {language === "pt" ? "positivas" : "positive"}
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-[var(--text-3)]">
+                {positiveAccountsCount}/{accounts.length} {language === "pt" ? "positivas" : "positive"}
+              </span>
+              {user ? <DashboardAddAccount /> : null}
+            </div>
           </div>
           {accounts.length === 0 ? (
             <p className="text-sm text-[var(--text-3)]">{t("home.noAccounts")}</p>
