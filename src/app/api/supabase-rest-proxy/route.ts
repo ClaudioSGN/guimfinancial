@@ -47,6 +47,42 @@ function getTargetUrl(targetPath: string | undefined) {
   return { targetUrl };
 }
 
+function getMissingColumn(message: string) {
+  const match = message.match(
+    /column ["']?(?:[a-zA-Z0-9_]+\.)*([a-zA-Z0-9_]+)["']? does not exist/i,
+  );
+  return match?.[1] ?? null;
+}
+
+function removeMissingSelectColumn(targetUrl: URL, missingColumn: string) {
+  const select = targetUrl.searchParams.get("select");
+  if (!select) return null;
+  const columns = select.split(",").map((column) => column.trim());
+  const nextColumns = columns.filter((column) => {
+    const leafColumn = column.split("(")[0]?.trim().split(":").at(-1)?.trim();
+    return leafColumn !== missingColumn;
+  });
+  if (nextColumns.length === columns.length || !nextColumns.length) return null;
+  const retryUrl = new URL(targetUrl.toString());
+  retryUrl.searchParams.set("select", nextColumns.join(","));
+  return retryUrl;
+}
+
+async function fetchSupabase(targetUrl: URL, method: string, headers: Headers, body?: ArrayBuffer) {
+  const response = await fetch(targetUrl.toString(), {
+    method,
+    headers,
+    body,
+    cache: "no-store",
+    redirect: "manual",
+  });
+  const responseBody =
+    method === "HEAD" || response.status === 204 || response.status === 205 || response.status === 304
+      ? null
+      : await response.arrayBuffer();
+  return { response, responseBody };
+}
+
 async function forwardSupabaseRequest(payload: ProxyRequestPayload) {
   const normalizedMethod = (payload.method ?? "GET").toUpperCase();
   const { targetUrl, error } = getTargetUrl(payload.path);
@@ -62,29 +98,37 @@ async function forwardSupabaseRequest(payload: ProxyRequestPayload) {
   const body =
     normalizedMethod === "GET" || normalizedMethod === "HEAD" || !payload.bodyBase64
       ? undefined
-      : Uint8Array.from(Buffer.from(payload.bodyBase64, "base64"));
+      : Uint8Array.from(Buffer.from(payload.bodyBase64, "base64")).buffer as ArrayBuffer;
 
   try {
-    const upstreamResponse = await fetch(targetUrl.toString(), {
-      method: normalizedMethod,
-      headers: upstreamHeaders,
+    let { response: upstreamResponse, responseBody } = await fetchSupabase(
+      targetUrl,
+      normalizedMethod,
+      upstreamHeaders,
       body,
-      cache: "no-store",
-      redirect: "manual",
-    });
+    );
+
+    // Older GuimFinancial schemas can lack columns added later. Retry read-only
+    // select requests without the missing projection column so the browser does
+    // not receive a noisy 400 for a compatible fallback response.
+    if (normalizedMethod === "GET" && upstreamResponse.status === 400) {
+      const errorText = new TextDecoder().decode(responseBody ?? new ArrayBuffer(0));
+      const missingColumn = getMissingColumn(errorText);
+      const retryUrl = missingColumn
+        ? removeMissingSelectColumn(targetUrl, missingColumn)
+        : null;
+      if (retryUrl) {
+        const retry = await fetchSupabase(retryUrl, normalizedMethod, upstreamHeaders, body);
+        upstreamResponse = retry.response;
+        responseBody = retry.responseBody;
+      }
+    }
 
     const responseHeaders = new Headers(upstreamResponse.headers);
     responseHeaders.delete("content-length");
     responseHeaders.delete("content-encoding");
     responseHeaders.delete("transfer-encoding");
     responseHeaders.set("x-guimfinancial-supabase-rest-proxy", "1");
-
-    const mustNotIncludeBody =
-      normalizedMethod === "HEAD" ||
-      upstreamResponse.status === 204 ||
-      upstreamResponse.status === 205 ||
-      upstreamResponse.status === 304;
-    const responseBody = mustNotIncludeBody ? null : await upstreamResponse.arrayBuffer();
 
     return new NextResponse(responseBody, {
       status: upstreamResponse.status,
