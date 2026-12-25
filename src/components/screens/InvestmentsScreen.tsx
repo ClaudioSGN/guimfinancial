@@ -3776,7 +3776,42 @@ export function InvestmentsScreen() {
                     <span className="ui-eyebrow">{language === "pt" ? "Tipo do ativo" : "Asset type"}</span>
                     <select
                       value={assetProfileType}
-                      onChange={(event) => setAssetProfileType(event.target.value as PortfolioAssetType)}
+                      onChange={(event) => {
+                        const nextProfileType = event.target.value as PortfolioAssetType;
+                        setAssetProfileType(nextProfileType);
+
+                        if (nextProfileType === "crypto") {
+                          setType("crypto");
+                          setCurrency(preferredNewInvestmentCurrency);
+                          setMode("quantity");
+                          setSymbol("");
+                          setSelectedCrypto(null);
+                          setCryptoMarket(null);
+                          setPreviewQuote(null);
+                          setFeaturedCryptoOptions([]);
+                          setCryptoPickerOpen(false);
+                        } else if (nextProfileType === "fixed_income") {
+                          setType("fixed_income");
+                          setCurrency(preferredNewInvestmentCurrency);
+                          setMode("value");
+                          setSymbol("CDI");
+                          setSelectedCrypto(null);
+                          setCryptoMarket(null);
+                          setPreviewQuote(null);
+                          setFeaturedCryptoOptions([]);
+                          setCryptoPickerOpen(false);
+                        } else {
+                          setType("b3");
+                          setCurrency(DEFAULT_INVESTMENT_CURRENCY);
+                          setMode("quantity");
+                          setSymbol("");
+                          setSelectedCrypto(null);
+                          setCryptoMarket(null);
+                          setPreviewQuote(null);
+                          setFeaturedCryptoOptions([]);
+                          setCryptoPickerOpen(false);
+                        }
+                      }}
                       className="ui-input w-full"
                     >
                       {(["stock", "fii", "etf", "fixed_income", "crypto", "international", "other"] as PortfolioAssetType[]).map((option) => (
