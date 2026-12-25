@@ -590,9 +590,7 @@ async function fetchCryptoHistory(
 
   try {
     const res = await fetch(
-      `https://api.coingecko.com/api/v3/coins/${encodeURIComponent(
-        id,
-      )}/market_chart?vs_currency=${vsCurrency}&days=365`,
+      `/api/investments/crypto?kind=history&id=${encodeURIComponent(id)}&currency=${vsCurrency}`,
       { cache: "no-store" },
     );
 
@@ -604,8 +602,7 @@ async function fetchCryptoHistory(
       price: Number(entry[1]),
     }));
     return points.length ? toPoints(points) : [];
-  } catch (err) {
-    console.error(err);
+  } catch {
     return [];
   }
 }
@@ -625,9 +622,7 @@ async function fetchCryptoMarketSnapshot(
   const vsCurrency = getCoinGeckoCurrency(currency, "crypto");
   try {
     const res = await fetch(
-      `https://api.coingecko.com/api/v3/coins/markets?vs_currency=${vsCurrency}&ids=${encodeURIComponent(
-        id,
-      )}&price_change_percentage=24h`,
+      `/api/investments/crypto?kind=markets&ids=${encodeURIComponent(id)}&currency=${vsCurrency}`,
       { cache: "no-store" },
     );
     if (!res.ok) return null;
@@ -682,9 +677,9 @@ async function fetchFeaturedCryptoOptions(
   const timeoutId = setTimeout(() => controller.abort(), 5_000);
   try {
     const res = await fetch(
-      `https://api.coingecko.com/api/v3/coins/markets?vs_currency=${vsCurrency}&ids=${encodeURIComponent(
+      `/api/investments/crypto?kind=markets&ids=${encodeURIComponent(
         normalizedIds.join(","),
-      )}&price_change_percentage=24h`,
+      )}&currency=${vsCurrency}`,
       { cache: "no-store", signal: controller.signal },
     );
     if (!res.ok) return fallbackOptions;
@@ -1576,9 +1571,9 @@ export function InvestmentsScreen() {
       if (!cryptoIds.length) continue;
       const vsCurrency = getCoinGeckoCurrency(assetCurrency, "crypto");
       try {
-        const url = `https://api.coingecko.com/api/v3/simple/price?ids=${cryptoIds.join(
-          ",",
-        )}&vs_currencies=${vsCurrency}&include_24hr_change=true`;
+        const url = `/api/investments/crypto?kind=prices&ids=${encodeURIComponent(
+          cryptoIds.join(","),
+        )}&currency=${vsCurrency}`;
         const res = await fetch(url);
         if (!res.ok) {
           hadFailures = true;

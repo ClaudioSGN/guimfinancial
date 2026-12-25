@@ -4,6 +4,7 @@ import { getMonthInstallment, getPlanningMonths } from "@/lib/installmentSchedul
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { selectWithAmountFallback } from "@/lib/amountQuery";
 import { BudgetRow, summarizeMonthlyBudget } from "@/lib/budget";
 import { supabase } from "@/lib/supabaseClient";
 import {
@@ -869,122 +870,41 @@ export function HomeScreen() {
     }
 
     async function loadTransactionsForDashboard() {
-      const transactionsResult = await supabase
-        .from("transactions")
-        .select("id,type,amount,value,date,account_id,card_id,description,category,is_fixed,is_installment,installment_total,installments_paid,responsibility_installment_indexes,is_paid")
-        .eq("user_id", userId)
-        .lte("date", queryEnd)
-        .order("date", { ascending: false });
-
-      if (!transactionsResult.error) {
-        return {
-          data: normalizeTransactionAmounts((transactionsResult.data ?? []) as RawTransaction[]),
-          error: null as unknown,
-        };
-      }
-
-      if (!hasMissingColumnError(transactionsResult.error, ["value", "amount", "responsibility_installment_indexes"])) {
-        return { data: [] as Transaction[], error: transactionsResult.error };
-      }
-
-      const fallbackSelect = hasMissingColumnError(transactionsResult.error, ["value"])
-        ? "id,type,amount,date,account_id,card_id,description,category,is_fixed,is_installment,installment_total,installments_paid,is_paid"
-        : "id,type,value,date,account_id,card_id,description,category,is_fixed,is_installment,installment_total,installments_paid,is_paid";
-
-      const legacyTransactionsResult = await supabase
-        .from("transactions")
-        .select(fallbackSelect)
-        .eq("user_id", userId)
-        .lte("date", queryEnd)
-        .order("date", { ascending: false });
-
-      if (legacyTransactionsResult.error) {
-        return { data: [] as Transaction[], error: legacyTransactionsResult.error };
-      }
-
+      const result = await selectWithAmountFallback(
+        "id,type,amount,date,account_id,card_id,description,category,is_fixed,is_installment,installment_total,installments_paid,responsibility_installment_indexes,is_paid",
+        (columns) => supabase.from("transactions").select(columns)
+          .eq("user_id", userId).lte("date", queryEnd).order("date", { ascending: false }),
+        ["responsibility_installment_indexes"],
+      );
       return {
-        data: normalizeTransactionAmounts((legacyTransactionsResult.data ?? []) as RawTransaction[]),
-        error: null as unknown,
+        data: normalizeTransactionAmounts((result.data ?? []) as unknown as RawTransaction[]),
+        error: result.error,
       };
     }
 
     async function loadCardTransactionsForDashboard() {
-      const cardTransactionsResult = await supabase
-        .from("transactions")
-        .select("id,type,amount,value,date,account_id,card_id,description,category,is_fixed,is_installment,installment_total,installments_paid,responsibility_installment_indexes,is_paid")
-        .eq("user_id", userId)
-        .not("card_id", "is", null)
-        .order("date", { ascending: false });
-
-      if (!cardTransactionsResult.error) {
-        return {
-          data: normalizeTransactionAmounts((cardTransactionsResult.data ?? []) as RawTransaction[]),
-          error: null as unknown,
-        };
-      }
-
-      if (!hasMissingColumnError(cardTransactionsResult.error, ["value", "amount", "responsibility_installment_indexes"])) {
-        return { data: [] as Transaction[], error: cardTransactionsResult.error };
-      }
-
-      const fallbackSelect = hasMissingColumnError(cardTransactionsResult.error, ["value"])
-        ? "id,type,amount,date,account_id,card_id,description,category,is_fixed,is_installment,installment_total,installments_paid,is_paid"
-        : "id,type,value,date,account_id,card_id,description,category,is_fixed,is_installment,installment_total,installments_paid,is_paid";
-
-      const legacyCardTransactionsResult = await supabase
-        .from("transactions")
-        .select(fallbackSelect)
-        .eq("user_id", userId)
-        .not("card_id", "is", null)
-        .order("date", { ascending: false });
-
-      if (legacyCardTransactionsResult.error) {
-        return { data: [] as Transaction[], error: legacyCardTransactionsResult.error };
-      }
-
+      const result = await selectWithAmountFallback(
+        "id,type,amount,date,account_id,card_id,description,category,is_fixed,is_installment,installment_total,installments_paid,responsibility_installment_indexes,is_paid",
+        (columns) => supabase.from("transactions").select(columns)
+          .eq("user_id", userId).not("card_id", "is", null).order("date", { ascending: false }),
+        ["responsibility_installment_indexes"],
+      );
       return {
-        data: normalizeTransactionAmounts((legacyCardTransactionsResult.data ?? []) as RawTransaction[]),
-        error: null as unknown,
+        data: normalizeTransactionAmounts((result.data ?? []) as unknown as RawTransaction[]),
+        error: result.error,
       };
     }
 
     async function loadTransfersForDashboard() {
-      const transfersResult = await supabase
-        .from("transfers")
-        .select("id,from_account_id,to_account_id,amount,value,date")
-        .eq("user_id", userId)
-        .lte("date", end)
-        .order("date", { ascending: false });
-
-      if (!transfersResult.error) {
-        return {
-          data: normalizeTransferAmounts((transfersResult.data ?? []) as RawTransfer[]),
-          error: null as unknown,
-        };
-      }
-
-      if (!hasMissingColumnError(transfersResult.error, ["value", "amount"])) {
-        return { data: [] as Transfer[], error: transfersResult.error };
-      }
-
-      const fallbackSelect = hasMissingColumnError(transfersResult.error, ["value"])
-        ? "id,from_account_id,to_account_id,amount,date"
-        : "id,from_account_id,to_account_id,value,date";
-
-      const legacyTransfersResult = await supabase
-        .from("transfers")
-        .select(fallbackSelect)
-        .eq("user_id", userId)
-        .lte("date", end)
-        .order("date", { ascending: false });
-
-      if (legacyTransfersResult.error) {
-        return { data: [] as Transfer[], error: legacyTransfersResult.error };
-      }
-
+      const result = await selectWithAmountFallback(
+        "id,from_account_id,to_account_id,amount,date",
+        (columns) => supabase.from("transfers").select(columns)
+          .eq("user_id", userId).lte("date", end).order("date", { ascending: false }),
+        [],
+      );
       return {
-        data: normalizeTransferAmounts((legacyTransfersResult.data ?? []) as RawTransfer[]),
-        error: null as unknown,
+        data: normalizeTransferAmounts((result.data ?? []) as unknown as RawTransfer[]),
+        error: result.error,
       };
     }
 
@@ -2671,8 +2591,8 @@ export function HomeScreen() {
                     </div>
                   ))}
                 </div>
-                <div className="h-[240px] min-w-0">
-                  <ResponsiveContainer width="100%" height="100%" minWidth={1} minHeight={220}>
+                <div className="h-[240px] w-full min-w-0">
+                  <ResponsiveContainer width="100%" height={240} minWidth={1} minHeight={220}>
                     <ComposedChart
                       data={categoryChartData.slice(0, 8)}
                       layout="vertical"
@@ -2730,7 +2650,7 @@ export function HomeScreen() {
             <span className="ui-badge ui-badge-neutral">{t("home.last30Days")}</span>
           </div>
           <div className="mt-5 h-64 w-full min-w-0">
-            <ResponsiveContainer width="100%" height="100%" minWidth={1} minHeight={180}>
+            <ResponsiveContainer width="100%" height={256} minWidth={1} minHeight={180}>
               <ComposedChart data={flowSeries}>
                 <CartesianGrid stroke="#ffffff10" strokeDasharray="4 6" vertical={false} />
                 <XAxis

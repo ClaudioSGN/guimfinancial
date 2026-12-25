@@ -22,7 +22,7 @@ import { useCurrency } from "@/lib/currency";
 import { useLanguage } from "@/lib/language";
 import { getMonthShortName } from "../../../shared/i18n";
 import { formatCurrencyValue } from "../../../shared/currency";
-import { hasMissingColumnError } from "@/lib/errorUtils";
+import { selectWithAmountFallback } from "@/lib/amountQuery";
 import { AppIcon } from "@/components/AppIcon";
 
 type Transaction = {
@@ -275,36 +275,14 @@ export function ReportsScreen() {
     setErrorMsg(null);
     try {
       const queryEnd = getTransactionsQueryEnd(selectedMonth);
-      const result = await supabase
-        .from("transactions")
-        .select("id,type,amount,value,description,category,date,account_id,card_id,is_fixed,is_installment,installment_total,responsibility_installment_indexes")
-        .eq("user_id", user.id)
-        .lte("date", queryEnd)
-        .order("date", { ascending: false });
-
-      if (!result.error) {
-        setTransactions(normalizeTransactionAmounts((result.data ?? []) as RawTransaction[]));
-        setLoading(false);
-        return;
-      }
-
-      if (!hasMissingColumnError(result.error, ["value", "amount", "responsibility_installment_indexes"])) {
-        throw result.error;
-      }
-
-      const fallback = await supabase
-        .from("transactions")
-        .select(
-          hasMissingColumnError(result.error, ["value"])
-            ? "id,type,amount,description,category,date,account_id,card_id,is_fixed,is_installment,installment_total"
-            : "id,type,value,description,category,date,account_id,card_id,is_fixed,is_installment,installment_total",
-        )
-        .eq("user_id", user.id)
-        .lte("date", queryEnd)
-        .order("date", { ascending: false });
-
-      if (fallback.error) throw fallback.error;
-      setTransactions(normalizeTransactionAmounts((fallback.data ?? []) as RawTransaction[]));
+      const result = await selectWithAmountFallback(
+        "id,type,amount,description,category,date,account_id,card_id,is_fixed,is_installment,installment_total,responsibility_installment_indexes",
+        (columns) => supabase.from("transactions").select(columns)
+          .eq("user_id", user.id).lte("date", queryEnd).order("date", { ascending: false }),
+        ["responsibility_installment_indexes"],
+      );
+      if (result.error) throw result.error;
+      setTransactions(normalizeTransactionAmounts((result.data ?? []) as unknown as RawTransaction[]));
     } catch (error) {
       console.error("Error loading reports:", error);
       setErrorMsg(language === "pt" ? "Falha ao carregar relatorios." : "Failed to load reports.");
@@ -502,8 +480,8 @@ export function ReportsScreen() {
             <p className="text-sm text-[var(--text-3)]">{copy.categoryEmpty}</p>
           ) : (
             <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
-              <div className="h-72">
-                <ResponsiveContainer width="100%" height="100%">
+              <div className="h-72 w-full min-w-0">
+                <ResponsiveContainer width="100%" height={288} minWidth={1}>
                   <PieChart>
                     <Pie data={categoryData} dataKey="value" nameKey="name" innerRadius={62} outerRadius={100} paddingAngle={1.8}>
                       {categoryData.map((entry) => <Cell key={entry.name} fill={entry.color} />)}
@@ -564,8 +542,8 @@ export function ReportsScreen() {
               <p className="text-sm font-semibold text-[var(--text-1)]">{section.title}</p>
               <p className="text-sm text-[var(--text-3)]">{section.subtitle}</p>
             </div>
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
+            <div className="h-64 w-full min-w-0">
+              <ResponsiveContainer width="100%" height={256} minWidth={1}>
                 <BarChart data={section.data} margin={{ left: 0, right: 10, top: 10, bottom: 0 }}>
                   <CartesianGrid stroke="#ffffff10" vertical={false} />
                   <XAxis dataKey="name" tick={{ fill: "#868f97", fontSize: 12 }} axisLine={false} tickLine={false} />
