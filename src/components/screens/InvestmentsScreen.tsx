@@ -106,6 +106,8 @@ type CryptoMarketSnapshot = {
   volume24h: number | null;
   high24h: number | null;
   low24h: number | null;
+  /** True when the option came from the local catalog because the market API was unavailable. */
+  isFallback?: boolean;
 };
 
 type Purchase = {
@@ -186,6 +188,41 @@ const FEATURED_CRYPTO_IDS = [
   "dogecoin",
   "tron",
 ];
+const FEATURED_CRYPTO_CATALOG: Record<string, { symbol: string; name: string }> = {
+  bitcoin: { symbol: "btc", name: "Bitcoin" },
+  ethereum: { symbol: "eth", name: "Ethereum" },
+  tether: { symbol: "usdt", name: "Tether" },
+  binancecoin: { symbol: "bnb", name: "BNB" },
+  solana: { symbol: "sol", name: "Solana" },
+  ripple: { symbol: "xrp", name: "XRP" },
+  "usd-coin": { symbol: "usdc", name: "USDC" },
+  cardano: { symbol: "ada", name: "Cardano" },
+  dogecoin: { symbol: "doge", name: "Dogecoin" },
+  tron: { symbol: "trx", name: "TRON" },
+};
+
+function getFallbackFeaturedCryptoOptions(ids: readonly string[]): CryptoMarketSnapshot[] {
+  return ids
+    .flatMap((id) => {
+      const normalizedId = normalizeCryptoId(id);
+      const catalogItem = FEATURED_CRYPTO_CATALOG[normalizedId];
+      if (!catalogItem) return [];
+      return [{
+        id: normalizedId,
+        symbol: catalogItem.symbol,
+        name: catalogItem.name,
+        image: null,
+        rank: null,
+        price: 0,
+        changePct24h: null,
+        marketCap: null,
+        volume24h: null,
+        high24h: null,
+        low24h: null,
+        isFallback: true,
+      } satisfies CryptoMarketSnapshot];
+    });
+}
 const INVESTMENT_FILTER_STORAGE_PREFIX = "guimfinancial:investments:dy-filter";
 const DEFAULT_INVESTMENT_FILTER: InvestmentFilterSettings = {
   enabled: true,
@@ -628,7 +665,7 @@ async function fetchCryptoMarketSnapshot(
           ? Number(first.low_24h)
           : null,
     };
-  } catch (error) {
+  } catch {
     return null;
   }
 }
@@ -639,15 +676,18 @@ async function fetchFeaturedCryptoOptions(
 ) {
   const normalizedIds = ids.map((id) => normalizeCryptoId(id)).filter(Boolean);
   if (!normalizedIds.length) return [];
+  const fallbackOptions = getFallbackFeaturedCryptoOptions(normalizedIds);
   const vsCurrency = getCoinGeckoCurrency(currency, "crypto");
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 5_000);
   try {
     const res = await fetch(
       `https://api.coingecko.com/api/v3/coins/markets?vs_currency=${vsCurrency}&ids=${encodeURIComponent(
         normalizedIds.join(","),
       )}&price_change_percentage=24h`,
-      { cache: "no-store" },
+      { cache: "no-store", signal: controller.signal },
     );
-    if (!res.ok) return [];
+    if (!res.ok) return fallbackOptions;
     const json = await res.json();
     const entries = (Array.isArray(json) ? json : [])
       .map((item: any) => {
@@ -686,11 +726,14 @@ async function fetchFeaturedCryptoOptions(
       })
       .filter((entry): entry is CryptoMarketSnapshot => entry != null);
     const byId = new Map(entries.map((entry) => [entry.id, entry]));
+    const fallbackById = new Map(fallbackOptions.map((entry) => [entry.id, entry]));
     return normalizedIds
-      .map((id) => byId.get(id))
+      .map((id) => byId.get(id) ?? fallbackById.get(id))
       .filter((entry): entry is CryptoMarketSnapshot => Boolean(entry));
-  } catch (error) {
-    return [];
+  } catch {
+    return fallbackOptions;
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 
@@ -1919,10 +1962,14 @@ export function InvestmentsScreen() {
             rank: cachedFeatured.rank,
           });
           setCryptoMarket(cachedFeatured);
-          setPreviewQuote({
-            price: cachedFeatured.price,
-            changePct: cachedFeatured.changePct24h,
-          });
+          setPreviewQuote(
+            cachedFeatured.price > 0
+              ? {
+                  price: cachedFeatured.price,
+                  changePct: cachedFeatured.changePct24h,
+                }
+              : null,
+          );
           setName((current) => (current.trim() ? current : cachedFeatured.name));
           return;
         }
@@ -1984,10 +2031,14 @@ export function InvestmentsScreen() {
         rank: currentOption.rank,
       });
       setCryptoMarket(currentOption);
-      setPreviewQuote({
-        price: currentOption.price,
-        changePct: currentOption.changePct24h,
-      });
+      setPreviewQuote(
+        currentOption.price > 0
+          ? {
+              price: currentOption.price,
+              changePct: currentOption.changePct24h,
+            }
+          : null,
+      );
       setName((current) => (current.trim() ? current : currentOption.name));
     }
     void loadFeaturedCryptos();
@@ -3391,9 +3442,9 @@ export function InvestmentsScreen() {
                   </div>
                 )}
               </div>
-              <div className="h-40 min-w-0">
+              <div className="h-40 w-full min-w-0">
                 {history.length ? (
-                  <ResponsiveContainer width="100%" height="100%" minWidth={1} minHeight={120}>
+                  <ResponsiveContainer width="100%" height={160} minWidth={1} minHeight={120}>
                     <AreaChart data={history}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" />
                       <XAxis dataKey="time" type="number" domain={["dataMin", "dataMax"]}
@@ -3655,7 +3706,7 @@ export function InvestmentsScreen() {
                       {t("investments.b3")}
                     </button>
                     <button type="button"
-                      onClick={() => { setType("crypto"); if (type === "b3") { setCurrency(preferredNewInvestmentCurrency); } setMode("quantity"); setSymbol(""); setSelectedCrypto(null); setCryptoMarket(null); setPreviewQuote(null); setFeaturedCryptoOptions([]); setCryptoPickerOpen(false); }}
+                      onClick={() => { setType("crypto"); setCurrency(preferredNewInvestmentCurrency); setMode("quantity"); setSymbol(""); setSelectedCrypto(null); setCryptoMarket(null); setPreviewQuote(null); setFeaturedCryptoOptions([]); setCryptoPickerOpen(false); }}
                       className={`min-w-0 flex-1 ui-btn ui-btn-sm ${type === "crypto" ? "ui-btn-primary" : "ui-btn-secondary"}`}>
                       {t("investments.crypto")}
                     </button>
@@ -3685,7 +3736,7 @@ export function InvestmentsScreen() {
                             ) : featuredCryptoOptions.length ? (
                               featuredCryptoOptions.map((item) => (
                                 <button key={item.id} type="button"
-                                  onClick={() => { setSymbol(item.id); setSelectedCrypto({ id: item.id, symbol: item.symbol, name: item.name, thumb: item.image, rank: item.rank }); setCryptoMarket(item); setPreviewQuote({ price: item.price, changePct: item.changePct24h }); setName((current) => (current.trim() ? current : item.name)); setCryptoPickerOpen(false); }}
+                                  onClick={() => { setSymbol(item.id); setSelectedCrypto({ id: item.id, symbol: item.symbol, name: item.name, thumb: item.image, rank: item.rank }); setCryptoMarket(item); setPreviewQuote(item.price > 0 ? { price: item.price, changePct: item.changePct24h } : null); setName((current) => (current.trim() ? current : item.name)); setCryptoPickerOpen(false); }}
                                   className={`flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left transition ${selectedCrypto?.id === item.id ? "bg-[var(--accent-dim)] text-[var(--text-1)]" : "hover:bg-[var(--surface-2)] text-[var(--text-2)]"}`}>
                                   <span className="flex min-w-0 items-center gap-2">
                                     {item.image ? (
