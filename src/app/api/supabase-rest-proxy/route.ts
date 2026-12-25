@@ -111,13 +111,15 @@ async function forwardSupabaseRequest(payload: ProxyRequestPayload) {
     // Older GuimFinancial schemas can lack columns added later. Retry read-only
     // select requests without the missing projection column so the browser does
     // not receive a noisy 400 for a compatible fallback response.
-    if (normalizedMethod === "GET" && upstreamResponse.status === 400) {
-      const errorText = new TextDecoder().decode(responseBody ?? new ArrayBuffer(0));
-      const missingColumn = getMissingColumn(errorText);
-      const retryUrl = missingColumn
-        ? removeMissingSelectColumn(targetUrl, missingColumn)
-        : null;
-      if (retryUrl) {
+    if (normalizedMethod === "GET") {
+      let retryUrl: URL | null = targetUrl;
+      for (let attempt = 0; attempt < 12 && upstreamResponse.status === 400; attempt += 1) {
+        const errorText = new TextDecoder().decode(responseBody ?? new ArrayBuffer(0));
+        const missingColumn = getMissingColumn(errorText);
+        retryUrl = missingColumn && retryUrl
+          ? removeMissingSelectColumn(retryUrl, missingColumn)
+          : null;
+        if (!retryUrl) break;
         const retry = await fetchSupabase(retryUrl, normalizedMethod, upstreamHeaders, body);
         upstreamResponse = retry.response;
         responseBody = retry.responseBody;
