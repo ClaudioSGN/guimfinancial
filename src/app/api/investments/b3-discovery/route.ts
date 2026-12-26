@@ -124,7 +124,8 @@ async function fetchBrapiListPage(params: {
   sortBy: "volume" | "change";
   sortOrder: DiscoveryOrder;
 }) {
-  const token = process.env.BRAPI_TOKEN ?? process.env.NEXT_PUBLIC_BRAPI_TOKEN;
+  // Keep the Brapi credential server-only. Never read a NEXT_PUBLIC_* token here.
+  const token = process.env.BRAPI_TOKEN;
   if (!token) {
     throw new Error("missing_brapi_token");
   }
