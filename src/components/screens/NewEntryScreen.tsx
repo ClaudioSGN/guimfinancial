@@ -1126,7 +1126,7 @@ export function NewEntryScreen({ entryType, onClose }: Props) {
                 <input value={newCardFriendName} onChange={(e) => setNewCardFriendName(e.target.value)} placeholder={t("cards.friendNamePlaceholder")} className="ui-input" />
               ) : null}
               <input value={newCardLimitAmount} onChange={(e) => setNewCardLimitAmount(formatCentsInput(e.target.value, currency))} placeholder={t("cards.limitPlaceholder")} inputMode="numeric" pattern="[0-9]*" className="ui-input" />
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
                 <input value={newCardClosingDay} onChange={(e) => setNewCardClosingDay(e.target.value)} placeholder={t("cards.closingDayPlaceholder")} inputMode="numeric" pattern="[0-9]*" className="ui-input" />
                 <input value={newCardDueDay} onChange={(e) => setNewCardDueDay(e.target.value)} placeholder={t("cards.dueDayPlaceholder")} inputMode="numeric" pattern="[0-9]*" className="ui-input" />
               </div>

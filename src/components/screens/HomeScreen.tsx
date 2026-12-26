@@ -2228,7 +2228,7 @@ export function HomeScreen() {
                       <label className="ui-label">{language === "pt" ? "Descrição" : "Description"}</label>
                       <input value={quickAddForm.description} onChange={(e) => setQuickAddForm((c) => ({ ...c, description: e.target.value }))} className="ui-input" />
                     </div>
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-1 gap-2 min-[460px]:grid-cols-2">
                       <div className="flex flex-col gap-1">
                         <label className="ui-label">{language === "pt" ? "Categoria" : "Category"}</label>
                         <input value={quickAddForm.category} onChange={(e) => setQuickAddForm((c) => ({ ...c, category: e.target.value }))} className="ui-input" placeholder={language === "pt" ? "Opcional" : "Optional"} />
@@ -2270,7 +2270,7 @@ export function HomeScreen() {
                           {quickAddResult.entryType === "income" ? (language === "pt" ? "Receita" : "Income") : quickAddResult.entryType === "card_expense" ? (language === "pt" ? "Despesa no cartão" : "Card expense") : (language === "pt" ? "Despesa" : "Expense")}
                         </p>
                       </div>
-                      <div className="grid grid-cols-2 gap-2">
+                      <div className="grid grid-cols-1 gap-2 min-[460px]:grid-cols-2">
                         <div className="ui-card-inner p-3">
                           <p className="ui-label">{language === "pt" ? "Conta" : "Account"}</p>
                           <p className="mt-1 text-sm text-[var(--text-1)]">{quickAddResult.accountName || "--"}</p>
@@ -2338,7 +2338,7 @@ export function HomeScreen() {
             <p className="mt-1 text-sm text-[var(--text-3)]">
               {language === "pt" ? "Saldo nas contas:" : "Account balance:"} {loading ? "—" : formatCurrency(accountBalanceTotal, language, currency)}
             </p>
-            <div className="mt-4 grid grid-cols-2 gap-2">
+            <div className="mt-4 grid grid-cols-1 gap-2 min-[420px]:grid-cols-2">
               <div className="ui-card-inner p-3">
                 <p className="ui-eyebrow">{language === "pt" ? "Contas ativas" : "Active accounts"}</p>
                 <p className="mt-1 text-base font-semibold text-[var(--text-1)]">{accounts.length}</p>

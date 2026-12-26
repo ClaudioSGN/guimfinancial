@@ -186,6 +186,7 @@ body {
   align-items: center;
   justify-content: center;
   gap: 8px;
+  min-width: 0;
   border: 1px solid transparent;
   border-radius: var(--radius-buttons);
   padding: 0 16px;
@@ -194,7 +195,9 @@ body {
   font-weight: 500;
   line-height: 1.4;
   cursor: pointer;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
   transition: background-color 140ms ease, opacity 140ms ease;
 }
 .ui-btn:hover { opacity: 0.85; }
@@ -222,6 +225,14 @@ body {
   line-height: 1.5;
   outline: none;
   transition: background-color 140ms ease, border-color 140ms ease;
+}
+.ui-select {
+  appearance: none;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14' fill='none'%3E%3Cpath d='m3.25 5.25 3.75 3.5 3.75-3.5' stroke='%23868f97' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-position: right 14px center;
+  background-repeat: no-repeat;
+  background-size: 14px;
 }
 .ui-input::placeholder, .ui-textarea::placeholder { color: var(--text-3); }
 .ui-input:focus, .ui-select:focus, .ui-textarea:focus { background: var(--surface-2); border-color: var(--text-3); outline: 1px solid var(--text-3); outline-offset: 0; }
@@ -293,6 +304,11 @@ textarea.ui-textarea { border-radius: 16px; }
 @media (max-width: 640px) {
   .guided-tour-card { bottom: calc(92px + env(safe-area-inset-bottom)) !important; left: 14px !important; right: 14px !important; top: auto !important; width: auto !important; transform: none !important; padding: 20px; }
   .guided-tour-card h2 { font-size: 20px; }
+}
+@media (max-width: 420px) {
+  .site-content-scroll { padding-left: 12px; padding-right: 12px; }
+  .ui-card, .ui-card-2 { border-radius: 14px; }
+  .ui-btn-lg { padding-left: 14px; padding-right: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ui-skeleton, .ui-fade-in, .ui-slide-up { animation: none; }

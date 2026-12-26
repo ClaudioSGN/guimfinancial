@@ -505,7 +505,7 @@ export function MoreScreen() {
                       className="h-40 w-40 rounded-lg bg-white p-2"
                     />
                   </div>
-                  <div className="min-w-[220px] flex-1 flex flex-col gap-2">
+                  <div className="min-w-0 flex-1 flex flex-col gap-2 sm:min-w-[220px]">
                     <p className="text-sm text-[var(--text-3)]">{language === "pt" ? "Chave manual:" : "Manual key:"}</p>
                     <code className="ui-card-inner block overflow-x-auto px-3 py-2 text-sm text-[var(--text-2)]">{totpSetup.secret}</code>
                     <input value={totpCode} onChange={(e) => setTotpCode(e.target.value)} placeholder={language === "pt" ? "Código de 6 dígitos" : "6-digit code"} inputMode="numeric" className="ui-input" />
@@ -526,7 +526,7 @@ export function MoreScreen() {
                   {language === "pt" ? "Para desativar, confirme com um código atual do autenticador." : "To disable, confirm with a current authenticator code."}
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  <input value={disableTotpCode} onChange={(e) => setDisableTotpCode(e.target.value)} placeholder={language === "pt" ? "Código de 6 dígitos" : "6-digit code"} inputMode="numeric" className="ui-input min-w-[200px] flex-1" />
+                  <input value={disableTotpCode} onChange={(e) => setDisableTotpCode(e.target.value)} placeholder={language === "pt" ? "Código de 6 dígitos" : "6-digit code"} inputMode="numeric" className="ui-input min-w-0 flex-1 sm:min-w-[200px]" />
                   <button type="button" onClick={handleDisable2FA} disabled={mfaSaving} className="ui-btn ui-btn-danger">
                     {mfaSaving ? (language === "pt" ? "Desativando..." : "Disabling...") : (language === "pt" ? "Desativar 2FA" : "Disable 2FA")}
                   </button>

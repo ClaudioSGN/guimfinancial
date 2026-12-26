@@ -2859,7 +2859,7 @@ export function InvestmentsScreen() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-start justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="ui-eyebrow">{t("investments.title")}</p>
           <p className="text-2xl font-semibold tracking-[-0.025em] text-[var(--text-1)]">{t("investments.title")}</p>
@@ -3327,7 +3327,7 @@ export function InvestmentsScreen() {
         </button>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 sm:grid-cols-3">
         {organizedAssets.length === 0 ? (
           <div className="col-span-2 rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface)] p-6 text-sm text-[var(--text-3)] sm:col-span-3">
             {investmentFilter.enabled && investmentFilter.showOnlyAbove ? t("investments.filterEmptyAbove") : t("investments.empty")}
@@ -3391,7 +3391,7 @@ export function InvestmentsScreen() {
                   ) : null}
                 </div>
                 {asset.type === "fixed_income" ? (
-                  <div className="mt-2 grid grid-cols-2 gap-1.5">
+                  <div className="mt-2 grid grid-cols-1 gap-1.5 min-[420px]:grid-cols-2">
                     <div className="ui-card-inner px-2 py-1">
                       <p className="text-sm text-[var(--text-3)]">{language === "pt" ? "CDI anual" : "Annual CDI"}</p>
                       <p className="text-sm font-semibold text-[var(--text-1)]">{fixedSnapshot ? formatPlainPercent(fixedSnapshot.annualCdiPct, language) : "--"}</p>
@@ -3410,7 +3410,7 @@ export function InvestmentsScreen() {
                     </div>
                   </div>
                 ) : (
-                  <div className="mt-2 grid grid-cols-2 gap-1.5">
+                  <div className="mt-2 grid grid-cols-1 gap-1.5 min-[420px]:grid-cols-2">
                     {metricConfig.map((metric) => {
                       const metricValue = getMetricValue(quote, metric.key);
                       const isExceeded = exceededMetrics.includes(metric.key);
@@ -3694,20 +3694,20 @@ export function InvestmentsScreen() {
                 </div>
 
                 <div className="grid min-w-0 gap-3 md:grid-cols-2">
-                  <div className="flex min-w-0 gap-2">
+                  <div className="grid min-w-0 grid-cols-3 content-start self-start gap-2">
                     <button type="button"
                       onClick={() => { setType("b3"); setMode("quantity"); setSymbol(""); setPreviewQuote(null); setCryptoPickerOpen(false); }}
-                      className={`min-w-0 flex-1 ui-btn ui-btn-sm ${type === "b3" ? "ui-btn-primary" : "ui-btn-secondary"}`}>
+                      className={`ui-btn ui-btn-sm min-h-10 w-full px-2 leading-tight ${type === "b3" ? "ui-btn-primary" : "ui-btn-secondary"}`}>
                       {t("investments.b3")}
                     </button>
                     <button type="button"
                       onClick={() => { setType("crypto"); setCurrency(preferredNewInvestmentCurrency); setMode("quantity"); setSymbol(""); setSelectedCrypto(null); setCryptoMarket(null); setPreviewQuote(null); setFeaturedCryptoOptions([]); setCryptoPickerOpen(false); }}
-                      className={`min-w-0 flex-1 ui-btn ui-btn-sm ${type === "crypto" ? "ui-btn-primary" : "ui-btn-secondary"}`}>
+                      className={`ui-btn ui-btn-sm min-h-10 w-full px-2 leading-tight ${type === "crypto" ? "ui-btn-primary" : "ui-btn-secondary"}`}>
                       {t("investments.crypto")}
                     </button>
                     <button type="button"
                       onClick={() => { setType("fixed_income"); if (type === "b3") { setCurrency(preferredNewInvestmentCurrency); } setMode("value"); setSymbol("CDI"); setSelectedCrypto(null); setCryptoMarket(null); setPreviewQuote(null); setFeaturedCryptoOptions([]); setCryptoPickerOpen(false); }}
-                      className={`min-w-0 flex-1 ui-btn ui-btn-sm ${type === "fixed_income" ? "ui-btn-primary" : "ui-btn-secondary"}`}>
+                      className={`ui-btn ui-btn-sm min-h-10 w-full px-2 leading-tight ${type === "fixed_income" ? "ui-btn-primary" : "ui-btn-secondary"}`}>
                       {t("investments.fixedIncome")}
                     </button>
                   </div>

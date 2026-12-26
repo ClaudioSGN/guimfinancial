@@ -1121,7 +1121,7 @@ export function TransactionsScreen() {
                 <label className="ui-label">Descrição</label>
                 <input type="text" value={editDescription} onChange={(e) => setEditDescription(e.target.value)} className="ui-input" />
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
                 <div className="flex flex-col gap-1.5">
                   <label className="ui-label">Valor ({currency})</label>
                   <input type="text" inputMode="numeric" value={editAmount} onChange={(e) => setEditAmount(formatCentsInput(e.target.value, currency))} className="ui-input" />
