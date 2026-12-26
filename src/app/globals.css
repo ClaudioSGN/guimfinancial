@@ -228,12 +228,14 @@ body {
 }
 .ui-select {
   appearance: none;
-  padding-right: 40px;
+  -webkit-appearance: none;
+  padding-right: 48px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14' fill='none'%3E%3Cpath d='m3.25 5.25 3.75 3.5 3.75-3.5' stroke='%23868f97' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-position: right 14px center;
+  background-position: right 18px center;
   background-repeat: no-repeat;
   background-size: 14px;
 }
+.ui-select::-ms-expand { display: none; }
 .ui-input::placeholder, .ui-textarea::placeholder { color: var(--text-3); }
 .ui-input:focus, .ui-select:focus, .ui-textarea:focus { background: var(--surface-2); border-color: var(--text-3); outline: 1px solid var(--text-3); outline-offset: 0; }
 .ui-select option { background: var(--surface); color: var(--text-1); }

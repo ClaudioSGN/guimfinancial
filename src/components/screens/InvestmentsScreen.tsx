@@ -3694,7 +3694,7 @@ export function InvestmentsScreen() {
                 </div>
 
                 <div className="grid min-w-0 gap-3 md:grid-cols-2">
-                  <div className="grid min-w-0 grid-cols-3 content-start self-start gap-2">
+                  <div className="grid min-w-0 grid-cols-3 content-start self-start gap-1 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-1">
                     <button type="button"
                       onClick={() => { setType("b3"); setMode("quantity"); setSymbol(""); setPreviewQuote(null); setCryptoPickerOpen(false); }}
                       className={`ui-btn ui-btn-sm min-h-10 w-full px-2 leading-tight ${type === "b3" ? "ui-btn-primary" : "ui-btn-secondary"}`}>
@@ -3812,7 +3812,7 @@ export function InvestmentsScreen() {
                           setCryptoPickerOpen(false);
                         }
                       }}
-                      className="ui-input w-full"
+                      className="ui-select w-full"
                     >
                       {(["stock", "fii", "etf", "fixed_income", "crypto", "international", "other"] as PortfolioAssetType[]).map((option) => (
                         <option key={option} value={option}>
@@ -4212,7 +4212,7 @@ export function InvestmentsScreen() {
                       <select
                         value={editAssetProfileType}
                         onChange={(event) => setEditAssetProfileType(event.target.value as PortfolioAssetType)}
-                        className="ui-input w-full"
+                        className="ui-select w-full"
                       >
                         {(["stock", "fii", "etf", "fixed_income", "crypto", "international", "other"] as PortfolioAssetType[]).map((option) => (
                           <option key={option} value={option}>
