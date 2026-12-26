@@ -17,6 +17,7 @@ const interfaceFont = Inter({
 export const metadata: Metadata = {
   title: "Guim Financas",
   description: "Painel financeiro pessoal com visual leve e foco no dia a dia.",
+  manifest: "/manifest.json",
 };
 
 export const viewport: Viewport = {

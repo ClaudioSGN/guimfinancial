@@ -4,6 +4,10 @@
   "theme_color": "#000000",
   "background_color": "#000000",
   "display": "standalone",
+  "start_url": "/widget",
+  "scope": "/",
+  "id": "/widget",
+  "description": "Resumo financeiro Guim em uma janela compacta.",
   "icons": [
     {
       "src": "/icon.png",
