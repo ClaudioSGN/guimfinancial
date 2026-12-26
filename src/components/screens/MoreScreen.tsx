@@ -7,7 +7,6 @@ import { useAuth } from "@/lib/auth";
 import { useCurrency } from "@/lib/currency";
 import { supabase } from "@/lib/supabaseClient";
 import { getErrorMessage } from "@/lib/errorUtils";
-import { PwaInstallButton } from "@/components/PwaInstallButton";
 import dynamic from "next/dynamic";
 
 const FriendsPanel = dynamic(() => import("@/components/social/FriendsPanel").then((module) => module.FriendsPanel));
@@ -430,27 +429,6 @@ export function MoreScreen() {
         )
       ) : (
         <>
-      {/* Desktop widget */}
-      <div className="ui-card flex flex-col gap-3 p-5">
-        <div>
-          <p className="ui-eyebrow">{language === "pt" ? "Widget para computador" : "Desktop widget"}</p>
-          <p className="mt-2 text-lg font-semibold tracking-[-0.03em] text-[var(--text-1)]">
-            {language === "pt" ? "Seu resumo financeiro sempre à mão" : "Your financial summary, always at hand"}
-          </p>
-          <p className="mt-1 max-w-2xl text-sm leading-6 text-[var(--text-3)]">
-            {language === "pt"
-              ? "Instale uma janela compacta e somente leitura no computador. Ela atualiza o saldo e o movimento do mês sem permitir alterações."
-              : "Install a compact, read-only window on your computer. It refreshes your balance and monthly activity without allowing changes."}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <PwaInstallButton language={language} />
-          <Link href="/widget" className="ui-btn ui-btn-secondary">
-            {language === "pt" ? "Abrir prévia" : "Open preview"}
-          </Link>
-        </div>
-      </div>
-
       {/* Daily reminder */}
       <div className="flex flex-col gap-3">
         <p className="text-sm font-semibold uppercase tracking-[0.05em] text-[var(--text-3)]">{t("more.dailyReminder")}</p>
