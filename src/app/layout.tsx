@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { ReactNode } from "react";
-import { Inter } from "next/font/google";
+import { Inter, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { PwaRegister } from "@/components/PwaRegister";
 import { DailyReminderWatcher } from "@/components/DailyReminderWatcher";
@@ -14,9 +14,29 @@ const interfaceFont = Inter({
   variable: "--font-inter",
 });
 
+const displayFont = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-space-grotesk",
+  weight: ["500", "600", "700"],
+});
+
 export const metadata: Metadata = {
-  title: "Guim Financas",
-  description: "Painel financeiro pessoal com visual leve e foco no dia a dia.",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "https://guimfinancial.vercel.app"),
+  title: "GuimFinancial",
+  description: "Um painel claro para acompanhar contas, cartões, orçamento e investimentos.",
+  openGraph: {
+    title: "GuimFinancial",
+    description: "Um painel claro para acompanhar contas, cartões, orçamento e investimentos.",
+    type: "website",
+    siteName: "GuimFinancial",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "GuimFinancial — painel financeiro pessoal" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "GuimFinancial",
+    description: "Um painel claro para acompanhar contas, cartões, orçamento e investimentos.",
+    images: ["/opengraph-image"],
+  },
 };
 
 export const viewport: Viewport = {
@@ -29,7 +49,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-BR" suppressHydrationWarning>
       <body
-        className={`${interfaceFont.variable} min-h-screen antialiased`}
+        className={`${interfaceFont.variable} ${displayFont.variable} min-h-screen antialiased`}
         suppressHydrationWarning
       >
         <LanguageProvider>

@@ -6,8 +6,8 @@
   --color-paper: #191919;
   --color-surface-alt: #131313;
   --color-ink: #ffffff;
-  --color-ink-soft: #cccccc;
-  --color-mid-gray: #868f97;
+  --color-ink-soft: #e8e4dc;
+  --color-mid-gray: #a7a39a;
   --color-hairline: #ffffff12;
   --color-ember: #ffa16c;
   --radius-md: 6px;
@@ -23,9 +23,9 @@
   --color-fey-ink: #0b0b0b;
   --color-fey-charcoal: #191919;
   --color-fey-obsidian: #131313;
-  --color-fey-graphite: #868f97;
-  --color-fey-mist: #cccccc;
-  --color-fey-smoke: #525252;
+  --color-fey-graphite: #a7a39a;
+  --color-fey-mist: #e8e4dc;
+  --color-fey-smoke: #706c63;
   --color-fey-ember: #ffa16c;
   --color-fey-signal: #479ffa;
   --color-fey-growth: #4ebe96;
@@ -36,7 +36,7 @@
   --border: #ffffff12;
   --border-bright: #ffffff30;
   --accent: #333333;
-  --accent-2: #cccccc;
+  --accent-2: #e8e4dc;
   --accent-dim: #ffffff08;
   --accent-strong: #ffffff;
   --signal: var(--color-fey-signal);
@@ -60,7 +60,7 @@
   --text-heading-lg: 48px;
   --text-display: 54px;
   --radius-cards: 16px;
-  --radius-buttons: 99px;
+  --radius-buttons: 12px;
   --radius-inputs: 99px;
   --radius-badges: 99px;
   --page-max-width: 1200px;
@@ -76,7 +76,7 @@
 html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
 body {
   --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
   margin: 0;
   padding: 0;
   min-height: 100vh;
@@ -97,7 +97,7 @@ body {
   input, select, textarea { min-width: 0; accent-color: var(--accent); }
   input::placeholder, textarea::placeholder { color: var(--text-3); opacity: 1; }
   button:disabled { cursor: not-allowed; }
-  h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.053em; }
+  h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.053em; }
   a:focus-visible, button:focus-visible, [role="button"]:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
     outline: 2px solid var(--text-3);
     outline-offset: 3px;
@@ -106,7 +106,7 @@ body {
 ::selection { background: #479ffa55; color: var(--text-1); }
 ::-webkit-scrollbar { width: 6px; height: 6px; background: transparent; }
 ::-webkit-scrollbar-thumb { background: #3b3b3b; border-radius: 10px; }
-::-webkit-scrollbar-thumb:hover { background: #525252; }
+::-webkit-scrollbar-thumb:hover { background: #706c63; }
 
 /* Shared surfaces */
 .ui-card, .ui-card-2 {

@@ -285,16 +285,10 @@ export default function LoginPage() {
                 </p>
               </div>
             </div>
-            <span className={styles.badge}>
-              Beta privado
-            </span>
           </div>
 
           <div className={styles.introContent}>
             <div>
-              <p className={styles.eyebrow}>
-                Seu dinheiro, sem ruído
-              </p>
               <h1 className={styles.headline}>
                 Entre, registre e entenda seu mês.
               </h1>
@@ -304,17 +298,28 @@ export default function LoginPage() {
               </p>
             </div>
 
-            <div className={styles.steps}>
-              {[
-                ["01", "Registre receitas e despesas em poucos cliques."],
-                ["02", "Veja o impacto no mês antes de gastar mais."],
-                ["03", "Separe cartões próprios e dívidas com amigos."],
-              ].map(([step, text]) => (
-                <div key={step} className={styles.step}>
-                  <p className={styles.stepNumber}>{step}</p>
-                  <p>{text}</p>
-                </div>
-              ))}
+            <div className={styles.productPreview} aria-label="Prévia ilustrativa do painel financeiro">
+              <div className={styles.previewHeader}>
+                <span>Resumo do mês</span>
+              </div>
+              <div className={styles.previewBalance}>
+                <span>Saldo previsto</span>
+                <strong>R$ —</strong>
+                <small>Conecte-se para ver seus dados</small>
+              </div>
+              <div className={styles.previewMetrics}>
+                <div><span>Entradas</span><strong>—</strong></div>
+                <div><span>Saídas</span><strong>—</strong></div>
+              </div>
+              <div className={styles.previewChart} aria-hidden="true">
+                <span style={{ height: "36%" }} />
+                <span style={{ height: "52%" }} />
+                <span style={{ height: "44%" }} />
+                <span style={{ height: "68%" }} />
+                <span style={{ height: "58%" }} />
+                <span style={{ height: "82%" }} />
+                <span style={{ height: "74%" }} />
+              </div>
             </div>
           </div>
 
@@ -343,9 +348,6 @@ export default function LoginPage() {
           <div className={styles.formCard}>
             <div className={styles.formHeader}>
               <div>
-                <p className={styles.eyebrow}>
-                  {mfaFactorId ? "Segurança" : mode === "login" ? "Bem-vindo de volta" : "Comece agora"}
-                </p>
                 <h2 className={styles.formTitle}>
                   {mfaFactorId ? "Confirme o acesso" : mode === "login" ? "Entrar na conta" : "Criar conta"}
                 </h2>

@@ -3444,12 +3444,12 @@ export function InvestmentsScreen() {
                       <CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" />
                       <XAxis dataKey="time" type="number" domain={["dataMin", "dataMax"]}
                         tickFormatter={(value) => formatChartDate(value, language)}
-                        tick={{ fill: "#868f97", fontSize: 12 }}
+                        tick={{ fill: "#a7a39a", fontSize: 12 }}
                         axisLine={{ stroke: "#ffffff10" }}
                         tickLine={{ stroke: "#ffffff10" }}
                       />
                       <YAxis tickFormatter={(value) => formatAxisCurrency(value, language, assetCurrency)}
-                        tick={{ fill: "#868f97", fontSize: 12 }}
+                        tick={{ fill: "#a7a39a", fontSize: 12 }}
                         axisLine={{ stroke: "#ffffff10" }}
                         tickLine={{ stroke: "#ffffff10" }}
                         width={50}
@@ -3461,9 +3461,9 @@ export function InvestmentsScreen() {
                         formatter={(value) => formatCurrency(Number(value ?? 0), language, assetCurrency)}
                         labelFormatter={(label) => formatShortDate(String(label), language)}
                         contentStyle={{ background: "#191919", border: "1px solid #ffffff30", borderRadius: 10, color: "#ffffff", fontSize: 12 }}
-                        labelStyle={{ color: "#868f97" }}
+                        labelStyle={{ color: "#a7a39a" }}
                       />
-                      <Area type="monotone" dataKey="price" stroke="#cccccc" fill="#ffffff08" strokeWidth={2} dot={false} isAnimationActive={false} />
+                      <Area type="monotone" dataKey="price" stroke="#e8e4dc" fill="#ffffff08" strokeWidth={2} dot={false} isAnimationActive={false} />
                     </AreaChart>
                   </ResponsiveContainer>
                 ) : (

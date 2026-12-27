@@ -57,7 +57,7 @@ const SALARY_CARRYOVER_DAY_LIMIT = 10;
 const SALARY_HINT_KEYWORDS = ["salario", "salary", "wage", "payroll", "pagamento"];
 const CATEGORY_COLORS = [
   "#ffa16c",
-  "#cccccc",
+  "#e8e4dc",
   "#a3a3a3",
   "#737373",
   "#d4d4d4",
@@ -379,7 +379,7 @@ export function ReportsScreen() {
       }
     });
     return [
-      { name: copy.accountExpenses, value: accountTotal, color: "#868f97" },
+      { name: copy.accountExpenses, value: accountTotal, color: "#a7a39a" },
       { name: copy.cardExpenses, value: cardTotal, color: "#a3a3a3" },
     ];
   }, [copy.accountExpenses, copy.cardExpenses, monthTransactions]);
@@ -393,8 +393,8 @@ export function ReportsScreen() {
       else variableTotal += tx.displayAmount;
     });
     return [
-      { name: copy.fixed, value: fixedTotal, color: "#868f97" },
-      { name: copy.variable, value: variableTotal, color: "#cccccc" },
+      { name: copy.fixed, value: fixedTotal, color: "#a7a39a" },
+      { name: copy.variable, value: variableTotal, color: "#e8e4dc" },
     ];
   }, [copy.fixed, copy.variable, monthTransactions]);
 
@@ -546,8 +546,8 @@ export function ReportsScreen() {
               <ResponsiveContainer width="100%" height={256} minWidth={1}>
                 <BarChart data={section.data} margin={{ left: 0, right: 10, top: 10, bottom: 0 }}>
                   <CartesianGrid stroke="#ffffff10" vertical={false} />
-                  <XAxis dataKey="name" tick={{ fill: "#868f97", fontSize: 12 }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fill: "#868f97", fontSize: 12 }} axisLine={false} tickLine={false} width={92} tickFormatter={(v) => formatCurrency(Number(v), language, currency)} />
+                  <XAxis dataKey="name" tick={{ fill: "#a7a39a", fontSize: 12 }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fill: "#a7a39a", fontSize: 12 }} axisLine={false} tickLine={false} width={92} tickFormatter={(v) => formatCurrency(Number(v), language, currency)} />
                   <Tooltip formatter={(v) => formatCurrency(Number(v ?? 0), language, currency)} contentStyle={{ backgroundColor: "#191919", borderColor: "#ffffff30", borderRadius: 10, color: "#ffffff" }} />
                   <Bar dataKey="value" radius={[6, 6, 0, 0]}>
                     {section.data.map((entry) => <Cell key={entry.name} fill={entry.color} />)}

@@ -62,7 +62,7 @@
 
 .brandCaption {
   margin-top: 2px;
-  color: #868f97;
+  color: #a7a39a;
   font-size: 14px;
 }
 
@@ -70,7 +70,7 @@
   padding: 4px 10px;
   border: 1px solid #ffffff20;
   border-radius: 99px;
-  color: #868f97;
+  color: #a7a39a;
   font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
@@ -82,7 +82,7 @@
 }
 
 .eyebrow {
-  color: #868f97;
+  color: #a7a39a;
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.05em;
@@ -92,6 +92,7 @@
 .headline {
   max-width: 510px;
   margin: 16px 0 20px;
+  font-family: var(--font-display);
   font-size: 54px;
   font-weight: 700;
   letter-spacing: -0.08em;
@@ -101,37 +102,95 @@
 
 .description {
   max-width: 480px;
-  color: #868f97;
+  color: #a7a39a;
   font-size: 16px;
   line-height: 1.63;
 }
 
-.steps {
-  display: grid;
-  gap: 16px;
+.productPreview {
+  max-width: 500px;
+  padding: 18px;
+  border: 1px solid #ffffff20;
+  border-radius: 16px;
+  background: #131313;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
 }
 
-.step {
+.previewHeader,
+.previewMetrics,
+.previewBalance {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
-  color: #cccccc;
 }
 
-.stepNumber {
-  display: grid;
-  width: 32px;
-  height: 32px;
-  flex-shrink: 0;
-  place-items: center;
-  border: 1px solid #ffffff20;
-  border-radius: 99px;
+.previewHeader {
+  color: #e8e4dc;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.previewBalance {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 20px;
+  padding: 16px;
+  border: 1px solid #ffffff12;
+  border-radius: 12px;
   background: #0b0b0b;
-  color: #868f97;
-  font-size: 12px;
-  font-weight: 500;
 }
 
+.previewBalance span,
+.previewBalance small,
+.previewMetrics span {
+  color: #a7a39a;
+  font-size: 11px;
+}
+
+.previewBalance strong {
+  color: #ffffff;
+  font-size: 30px;
+  letter-spacing: -0.06em;
+}
+
+.previewMetrics {
+  margin-top: 12px;
+}
+
+.previewMetrics > div {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid #ffffff12;
+  border-radius: 10px;
+  background: #0b0b0b;
+}
+
+.previewMetrics strong {
+  color: #e8e4dc;
+  font-size: 18px;
+}
+
+.previewChart {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+  height: 72px;
+  margin-top: 16px;
+  padding: 10px 12px 0;
+  border-top: 1px solid #ffffff12;
+}
+
+.previewChart span {
+  flex: 1;
+  min-width: 6px;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(180deg, #8fd0b2, #4ebe96);
+  opacity: 0.75;
+}
 .shortcut {
   max-width: 500px;
   padding: 20px;
@@ -142,7 +201,7 @@
 
 .shortcutText {
   margin-top: 8px;
-  color: #868f97;
+  color: #a7a39a;
   line-height: 1.63;
 }
 
@@ -150,7 +209,7 @@
   padding: 2px 8px;
   border-radius: 99px;
   background: #131313;
-  color: #cccccc;
+  color: #e8e4dc;
   font-weight: 500;
 }
 
@@ -180,6 +239,7 @@
 
 .formTitle {
   margin-top: 12px;
+  font-family: var(--font-display);
   font-size: 26px;
   font-weight: 600;
   letter-spacing: -0.053em;
@@ -188,7 +248,7 @@
 
 .formDescription {
   margin-top: 8px;
-  color: #868f97;
+  color: #a7a39a;
   font-size: 14px;
   line-height: 1.5;
 }
@@ -208,7 +268,7 @@
   border: 0;
   border-radius: 99px;
   background: transparent;
-  color: #868f97;
+  color: #a7a39a;
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
@@ -237,7 +297,7 @@
 .label {
   display: block;
   margin-bottom: 8px;
-  color: #cccccc;
+  color: #e8e4dc;
   font-size: 14px;
   font-weight: 500;
 }
@@ -258,7 +318,7 @@
 }
 
 .input::placeholder {
-  color: #868f97;
+  color: #a7a39a;
   opacity: 1;
 }
 
@@ -353,7 +413,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #868f97;
+  color: #a7a39a;
   font-size: 14px;
   cursor: pointer;
 }
@@ -361,7 +421,7 @@
 .checkbox {
   width: 16px;
   height: 16px;
-  accent-color: #cccccc;
+  accent-color: #e8e4dc;
   cursor: pointer;
 }
 
@@ -370,7 +430,7 @@
   border: 0;
   border-radius: 99px;
   background: transparent;
-  color: #cccccc;
+  color: #e8e4dc;
   font-size: 14px;
   font-weight: 500;
   text-align: left;
@@ -396,7 +456,7 @@
 }
 
 .helperText {
-  color: #868f97;
+  color: #a7a39a;
   font-size: 14px;
   line-height: 1.5;
 }
@@ -412,7 +472,7 @@
 }
 
 .infoNotice {
-  color: #cccccc;
+  color: #e8e4dc;
 }
 
 .errorNotice {
@@ -427,7 +487,7 @@
   max-width: 380px;
   margin: 20px auto 0;
   padding: 0 12px;
-  color: #868f97;
+  color: #a7a39a;
   font-size: 14px;
   line-height: 1.5;
   text-align: center;

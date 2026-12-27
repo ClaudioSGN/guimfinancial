@@ -545,7 +545,7 @@ const CATEGORY_CHART_COLORS = [
   "#737373",
   "#ffa16c",
   "#a3a3a3",
-  "#cccccc",
+  "#e8e4dc",
   "#d4d4d4",
   "#404040",
   "#8a8a8a",
@@ -2603,7 +2603,7 @@ export function HomeScreen() {
                         type="number"
                         axisLine={false}
                         tickLine={false}
-                        tick={{ fill: "#868f97", fontSize: 12 }}
+                        tick={{ fill: "#a7a39a", fontSize: 12 }}
                         tickFormatter={(value) => formatCurrency(Number(value), language, currency)}
                       />
                       <YAxis
@@ -2612,7 +2612,7 @@ export function HomeScreen() {
                         axisLine={false}
                         tickLine={false}
                         width={118}
-                        tick={{ fill: "#868f97", fontSize: 12 }}
+                        tick={{ fill: "#a7a39a", fontSize: 12 }}
                       />
                       <Tooltip content={CategoryTooltip} cursor={{ fill: "#ffffff06" }} />
                       <Bar
@@ -2655,26 +2655,26 @@ export function HomeScreen() {
                 <CartesianGrid stroke="#ffffff10" strokeDasharray="4 6" vertical={false} />
                 <XAxis
                   dataKey="day"
-                  tick={{ fill: "#868f97", fontSize: 12 }}
+                  tick={{ fill: "#a7a39a", fontSize: 12 }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <YAxis
-                  tick={{ fill: "#868f97", fontSize: 12 }}
+                  tick={{ fill: "#a7a39a", fontSize: 12 }}
                   axisLine={false}
                   tickFormatter={(value) => formatCurrency(value, language, currency)}
                   tickLine={false}
                   width={80}
                 />
                 <Tooltip content={FlowTooltip} />
-                <Legend wrapperStyle={{ color: "#868f97", fontSize: 12 }} />
+                <Legend wrapperStyle={{ color: "#a7a39a", fontSize: 12 }} />
                 <ReferenceLine y={0} stroke="#ffffff10" strokeDasharray="4 6" />
                 <ReferenceLine y={flowMetrics.avgIncome} stroke="#4ebe96" strokeDasharray="4 6" strokeOpacity={0.35} />
                 <ReferenceLine y={flowMetrics.avgExpense} stroke="#a3a3a3" strokeDasharray="4 6" strokeOpacity={0.35} />
                 <Bar dataKey="income" name={t("home.income")} fill="#4ebe96" radius={[4, 4, 0, 0]} maxBarSize={18} />
-                <Bar dataKey="expense" name={t("home.expenses")} fill="#868f97" radius={[4, 4, 0, 0]} maxBarSize={18} />
+                <Bar dataKey="expense" name={t("home.expenses")} fill="#a7a39a" radius={[4, 4, 0, 0]} maxBarSize={18} />
                 <Line type="monotone" dataKey="netDay" name="Saldo diário" stroke="#737373" strokeDasharray="4 6" strokeWidth={2} dot={false} />
-                <Area type="monotone" dataKey="net" name="Saldo acumulado" stroke="#cccccc" fill="#ffffff10" fillOpacity={0.3} strokeWidth={2} dot={false} />
+                <Area type="monotone" dataKey="net" name="Saldo acumulado" stroke="#e8e4dc" fill="#ffffff10" fillOpacity={0.3} strokeWidth={2} dot={false} />
               </ComposedChart>
             </ResponsiveContainer>
           </div>

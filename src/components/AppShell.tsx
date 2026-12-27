@@ -76,42 +76,42 @@ export function AppShell({ activeTab, children }: Props) {
           label: t("newEntry.income"),
           description: language === "pt" ? "Dinheiro entrando em uma conta" : "Money entering an account",
           icon: "arrow-up",
-          color: "#cccccc",
+          color: "#e8e4dc",
         },
         {
           key: "expense",
           label: t("newEntry.expense"),
           description: language === "pt" ? "Despesa paga direto da conta" : "Expense paid from an account",
           icon: "arrow-down",
-          color: "#cccccc",
+          color: "#e8e4dc",
         },
         {
           key: "card_expense",
           label: t("newEntry.cardExpense"),
           description: language === "pt" ? "Compra em cartão próprio ou de amigo" : "Purchase on your card or a friend's",
           icon: "credit-card",
-          color: "#cccccc",
+          color: "#e8e4dc",
         },
         {
           key: "share_with_friend",
           label: language === "en" ? "Assign to friends" : "Atribuir a amigos",
           description: language === "pt" ? "Envie uma cobrança para outro usuário" : "Send a charge to another user",
           icon: "arrow-right",
-          color: "#cccccc",
+          color: "#e8e4dc",
         },
         {
           key: "transfer",
           label: t("newEntry.transfer"),
           description: language === "pt" ? "Mover saldo entre contas" : "Move balance between accounts",
           icon: "transfer",
-          color: "#cccccc",
+          color: "#e8e4dc",
         },
         {
           key: "investment",
           label: t("investments.newInvestment"),
           description: language === "pt" ? "Registrar ativo na carteira" : "Register an asset in the portfolio",
           icon: "wallet",
-          color: "#cccccc",
+          color: "#e8e4dc",
         },
       ] as const,
     [language, t],
@@ -312,10 +312,7 @@ export function AppShell({ activeTab, children }: Props) {
         >
           <section className="page-command-strip mx-auto mb-8 hidden max-w-[1200px] gap-6 md:grid">
             <div className="page-title-panel">
-              <div className="flex items-center gap-3">
-                <span className="page-kicker">{language === "pt" ? "Você está em" : "You are in"}</span>
-                <span className="page-current">{pageTitle}</span>
-              </div>
+
               <h1>{pageTitle}</h1>
               <p>{pageSubtitle}</p>
             </div>
