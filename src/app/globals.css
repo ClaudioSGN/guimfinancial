@@ -1,4 +1,4 @@
-﻿@import "tailwindcss" source("../");
+@import "tailwindcss" source("../");
 
 @theme inline {
   --font-sans: var(--font-inter);
@@ -175,6 +175,31 @@ body {
 
 /* Typography and figures */
 .ui-eyebrow { font-size: 11px; line-height: 1.5; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-3); }
+.emoji-avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: 0;
+  background: transparent;
+  line-height: 1;
+  user-select: none;
+}
+.emoji-avatar-profile { width: 84px; height: 84px; font-size: 56px; }
+.emoji-avatar-header { width: 40px; height: 40px; font-size: 27px; }
+.emoji-avatar-option {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  font-size: 38px;
+  line-height: 1;
+}
+.emoji-avatar-option:hover { background: var(--green-dim); }
+.emoji-avatar-option.is-selected { filter: drop-shadow(0 8px 12px rgb(78 190 150 / .28)); background: var(--green-dim); }
+
 .ui-label { font-size: 14px; font-weight: 500; color: var(--text-2); }
 .ui-balance { font-size: clamp(32px, 3.6vw, 54px); font-weight: 700; line-height: 1.1; letter-spacing: -0.08em; color: var(--text-1); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .ui-amount { font-variant-numeric: tabular-nums; font-weight: 600; letter-spacing: -0.053em; }

@@ -9,7 +9,7 @@ import { AppIcon } from "@/components/AppIcon";
 import { GuidedTutorial } from "@/components/GuidedTutorial";
 import { useAuth } from "@/lib/auth";
 import { useLanguage } from "@/lib/language";
-import { loadProfileSettings, type ProfileSettings } from "@/lib/profile";
+import { PROFILE_AVATARS, isProfileAvatar, loadProfileSettings, type ProfileSettings } from "@/lib/profile";
 
 function PanelLoading() {
   const { t } = useLanguage();
@@ -59,14 +59,7 @@ export function AppShell({ activeTab, children }: Props) {
       .slice(0, 2)
       .map((part) => part[0]?.toUpperCase())
       .join("") || "GF";
-  const metadataAvatar =
-    typeof user?.user_metadata?.avatar_url === "string" &&
-    user.user_metadata.avatar_url.trim() &&
-    !user.user_metadata.avatar_url.startsWith("data:") &&
-    user.user_metadata.avatar_url.length <= 2048
-      ? user.user_metadata.avatar_url.trim()
-      : "";
-  const avatarSrc = profile.avatarUrl?.trim() || metadataAvatar;
+  const avatar = isProfileAvatar(profile.avatar) ? profile.avatar : PROFILE_AVATARS[0];
 
   const menuItems = useMemo(
     () =>
@@ -292,13 +285,8 @@ export function AppShell({ activeTab, children }: Props) {
                 <p className="max-w-[150px] truncate text-xs font-medium text-[var(--text-1)]">{userName}</p>
                 <p className="max-w-[150px] truncate text-xs text-[var(--text-3)]">{user?.email}</p>
               </div>
-              <div className="site-avatar grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full border border-[var(--border)] bg-[var(--surface-3)] text-xs font-semibold text-[var(--text-1)]">
-                {avatarSrc ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={avatarSrc} alt="Profile" className="h-full w-full object-cover" />
-                ) : (
-                  userInitials
-                )}
+              <div className="site-avatar emoji-avatar emoji-avatar-header">
+                <span aria-label={avatar || "Profile initials"}>{avatar || userInitials}</span>
               </div>
             </Link>
           </div>
